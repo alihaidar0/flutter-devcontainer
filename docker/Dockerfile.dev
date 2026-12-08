@@ -261,6 +261,10 @@ RUN corepack prepare pnpm@${PNPM_VERSION} --activate \
 # letting sdkmanager upgrade it in place (an earlier revision) left the
 # superseded jars behind, including an older Bouncy Castle that vulnerability
 # scanners kept reporting although nothing loaded it.
+#
+# Build 17093898 (cmdline-tools 24.0) is available but has ARM64 compatibility
+# issues: the `android` binary fails with "Exec format error" on aarch64. Staying
+# on 15859902 (cmdline-tools 22.0) until Google fixes the ARM64 build.
 ARG CMDLINE_TOOLS_BUILD=15859902
 ARG CMDLINE_TOOLS_SHA256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
 RUN mkdir -p "${ANDROID_SDK_ROOT}" /home/developer/.android /tmp/cmdline-tools-bootstrap \
