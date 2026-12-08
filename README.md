@@ -285,7 +285,7 @@ The push trigger is path-filtered (`docker/`, `scripts/`, `.dockerignore` and th
 
 ### `workflows/dependency-drift.yml`
 
-Dependabot cannot see the tools pinned in `Dockerfile.dev`, so this workflow compares them with their official release channels every Monday and keeps **one** issue up to date. It covers firebase-tools, pnpm (within its pinned major line — a newer major is noted separately), Starship, the Android cmdline-tools build, the digest of the `node` base image, the actionlint version pinned in `ci.yml`, and every advisory accepted in `.github/npm-audit-allowlist.txt` (reported as soon as a patched release exists). The issue closes itself when every pin is current. Renovate normally opens the PR for firebase-tools, pnpm and the node digest; the issue is the safety net for those and the only prompt for Starship and the cmdline-tools build, whose downloads are checksum-verified and so need a deliberate bump. Bump what it lists as described in [Updating the Image](#updating-the-image).
+Dependabot cannot see the tools pinned in `Dockerfile.dev`, so this workflow compares them with their official release channels every Monday and keeps **one** issue up to date. It covers firebase-tools, pnpm (within its pinned major line — a newer major is noted separately), Starship, the Android cmdline-tools build, the digest of the `node` base image, the actionlint version pinned in `ci.yml`, and every advisory accepted in `.github/npm-audit-allowlist.txt` (reported as soon as a patched release exists, or, for an entry tied to a major line such as `tar@7`, a patched release in that line). The issue closes itself when every pin is current. Renovate normally opens the PR for firebase-tools, pnpm and the node digest; the issue is the safety net for those and the only prompt for Starship and the cmdline-tools build, whose downloads are checksum-verified and so need a deliberate bump. Bump what it lists as described in [Updating the Image](#updating-the-image).
 
 ### `workflows/dockerhub-description.yml`
 
@@ -546,7 +546,7 @@ firebase-tools is installed into its own prefix (`/opt/firebase-tools`, with `fi
 
 1. Read the **npm audit** job summary of the pull request. If an advisory is now fixed upstream, delete its override.
 1. If a new high or critical advisory appears with a patched release, add an override for it, and check that the CLI still loads (`firebase --help`, `firebase deploy --help`).
-1. If no patched release exists, add the advisory ID and the reason to `.github/npm-audit-allowlist.txt`. The weekly drift issue reports when a fix is published.
+1. If no patched release exists, add the advisory ID and the reason to `.github/npm-audit-allowlist.txt`. The weekly drift issue reports when a fix is published. When the fix exists only in a new major version that the dependents cannot use (today `tar` 8, while firebase-tools and node-gyp require `tar` 7), start the reason with the major line it waits for, such as `tar@7:`; the drift issue then reports only a fix in that line.
 
 ### Upgrading pnpm
 
