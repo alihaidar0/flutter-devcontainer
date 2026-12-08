@@ -7,7 +7,7 @@ Sources (all official release channels):
   firebase-tools / pnpm   npm registry dist-tags
   Flutter                 Google's release manifest (newest stable) vs the newest flutter-X.Y.Z.R tag on Docker Hub
   Starship                GitHub releases API
-  Android cmdline-tools   developer.android.com/studio (the documented download page)
+  Android cmdline-tools   Google's Android repository XML (repository2-3.xml)
   node base image         Docker Hub registry (digest of the pinned tag)
   actionlint              GitHub releases API (the version pinned in .github/workflows/ci.yml)
 
@@ -76,13 +76,19 @@ def read_allowlist(path):
     return entries
 
 
-def advisory_patch(ident):
-    """First patched version(s) of an advisory, or "none" while no fix is published."""
+def advisory_patch(ident, line=None):
+    """First patched version(s) of an advisory, or "none" while no fix is published.
+
+    With `line` (a major version such as "7"), only patches in that major line
+    count: the entry waits for a fix its dependents can use, not for a new major.
+    """
     data = fetch_json(
         f"https://api.github.com/advisories/{ident}", headers={"Accept": "application/vnd.github+json"}
     )
     patched = {v.get("first_patched_version") for v in data.get("vulnerabilities", [])}
     patched.discard(None)
+    if line:
+        patched = {version for version in patched if major(version) == line}
     return ", ".join(sorted(patched)) if patched else "none"
 
 
@@ -121,12 +127,23 @@ def latest_actionlint():
 
 
 def latest_cmdline_build():
-    with fetch("https://developer.android.com/studio") as response:
-        html = response.read().decode("utf-8", "ignore")
-    builds = {int(b) for b in re.findall(r"commandlinetools-linux-(\d+)_latest\.zip", html)}
-    if not builds:
-        raise ValueError("no cmdline-tools download link found on the page")
-    return str(max(builds))
+    """Latest Android cmdline-tools build number from the official repository XML."""
+    try:
+        with fetch("https://dl.google.com/android/repository/repository2-3.xml") as response:
+            xml = response.read().decode("utf-8")
+        # Extract all Linux commandlinetools build numbers
+        builds = {int(b) for b in re.findall(r"commandlinetools-linux-(\d+)_latest\.zip", xml)}
+        if not builds:
+            raise ValueError("no cmdline-tools build found in repository XML")
+        return str(max(builds))
+    except Exception as e:
+        # If XML parsing fails, fall back to checking the studio page
+        with fetch("https://developer.android.com/studio") as response:
+            html = response.read().decode("utf-8", "ignore")
+        builds = {int(b) for b in re.findall(r"commandlinetools-linux-(\d+)_latest\.zip", html)}
+        if not builds:
+            raise ValueError(f"no cmdline-tools download link found (XML: {e})")
+        return str(max(builds))
 
 
 def node_tag_digest(tag):
@@ -220,11 +237,13 @@ def main():
         allowlist = read_allowlist(ALLOWLIST)
     except OSError:
         allowlist = []
+    # An entry tied to a major line ("tar@7") counts only patches in that line.
     for ident, package in allowlist:
+        line = re.search(r".@(\d+)$", package)
         record(
             f"{ident} ({package}) accepted advisory",
             "no patch",
-            lambda ident=ident: advisory_patch(ident),
+            lambda ident=ident, line=line and line.group(1): advisory_patch(ident, line),
             compare=lambda pinned, latest: latest not in ("none", "unknown"),
         )
 

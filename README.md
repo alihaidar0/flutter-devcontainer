@@ -103,7 +103,7 @@ Named volumes are initialised from the image only when they are first created. A
 | **Dart SDK** | bundled with Flutter | Language runtime (included in Flutter) |
 | **Java (Eclipse Temurin)** | 21 | Required by Android build toolchain and Gradle |
 | **Node.js** | 24 LTS (Debian 13 `trixie-slim`) | Required by Firebase CLI and FlutterFire CLI |
-| **pnpm** | 12.23.0 (via Corepack) | Package manager for repo-level tooling (Husky, commitlint) in consuming projects |
+| **pnpm** | 12.26.0 (via Corepack) | Package manager for repo-level tooling (Husky, commitlint) in consuming projects |
 
 ### Android
 
@@ -135,12 +135,12 @@ flutter drive --driver=test_driver/integration_test.dart \
 
 | Tool | Version | Purpose |
 | --- | --- | --- |
-| **Firebase CLI** | 15.37.0 | Firebase project management and deployment |
+| **Firebase CLI** | 15.38.1 | Firebase project management and deployment |
 | **FlutterFire CLI** | latest | Configure Firebase in Flutter projects |
-| **pnpm** | 12.23.0 | Fast, disk-efficient package manager, activated via Corepack at build time (cached for the `developer` user — no download on first use) |
+| **pnpm** | 12.26.0 | Fast, disk-efficient package manager, activated via Corepack at build time (cached for the `developer` user — no download on first use) |
 | **GitHub CLI** | latest | `gh pr create`, `gh run watch`, `gh auth login` |
 | **openssh-client** | — | `git push` via SSH from inside the container |
-| **Starship** | 1.27.0 | Terminal prompt — git branch and status, Dart and Node versions |
+| **Starship** | 1.28.0 | Terminal prompt — git branch and status, Dart and Node versions |
 | **Utilities** | — | curl, git, jq, less, nano, htop, tree, procps, bash-completion (git and `gh` tab completion) |
 
 ### What is NOT inside
@@ -285,7 +285,7 @@ The push trigger is path-filtered (`docker/`, `scripts/`, `.dockerignore` and th
 
 ### `workflows/dependency-drift.yml`
 
-Dependabot cannot see the tools pinned in `Dockerfile.dev`, so this workflow compares them with their official release channels every Monday and keeps **one** issue up to date. It covers firebase-tools, pnpm (within its pinned major line — a newer major is noted separately), Starship, the Android cmdline-tools build, the digest of the `node` base image, the actionlint version pinned in `ci.yml`, and every advisory accepted in `.github/npm-audit-allowlist.txt` (reported as soon as a patched release exists). The issue closes itself when every pin is current. Renovate normally opens the PR for firebase-tools, pnpm and the node digest; the issue is the safety net for those and the only prompt for Starship and the cmdline-tools build, whose downloads are checksum-verified and so need a deliberate bump. Bump what it lists as described in [Updating the Image](#updating-the-image).
+Dependabot cannot see the tools pinned in `Dockerfile.dev`, so this workflow compares them with their official release channels every Monday and keeps **one** issue up to date. It covers firebase-tools, pnpm (within its pinned major line — a newer major is noted separately), Starship, the Android cmdline-tools build, the digest of the `node` base image, the actionlint version pinned in `ci.yml`, and every advisory accepted in `.github/npm-audit-allowlist.txt` (reported as soon as a patched release exists, or, for an entry tied to a major line such as `tar@7`, a patched release in that line). The issue closes itself when every pin is current. Renovate normally opens the PR for firebase-tools, pnpm and the node digest; the issue is the safety net for those and the only prompt for Starship and the cmdline-tools build, whose downloads are checksum-verified and so need a deliberate bump. Bump what it lists as described in [Updating the Image](#updating-the-image).
 
 ### `workflows/dockerhub-description.yml`
 
@@ -538,22 +538,22 @@ Verify the tag exists at [hub.docker.com/_/node/tags](https://hub.docker.com/_/n
 Firebase CLI is pinned via `ENV FIREBASE_TOOLS_VERSION` in `docker/Dockerfile.dev`. Check the latest version at [npmjs.com/package/firebase-tools](https://www.npmjs.com/package/firebase-tools) and update the env:
 
 ```dockerfile
-ENV FIREBASE_TOOLS_VERSION=15.37.0 \
-    PNPM_VERSION=12.23.0 \
+ENV FIREBASE_TOOLS_VERSION=15.38.1 \
+    PNPM_VERSION=12.26.0 \
 ```
 
 firebase-tools is installed into its own prefix (`/opt/firebase-tools`, with `firebase` symlinked into `/usr/local/bin`) instead of with `npm install -g`, because only a local install honours npm `overrides`. `docker/firebase-tools-overrides.json` pins patched versions of transitive dependencies that upstream has not picked up yet (today `basic-ftp` and the `uuid` used by `gaxios`). After a version bump:
 
 1. Read the **npm audit** job summary of the pull request. If an advisory is now fixed upstream, delete its override.
 1. If a new high or critical advisory appears with a patched release, add an override for it, and check that the CLI still loads (`firebase --help`, `firebase deploy --help`).
-1. If no patched release exists, add the advisory ID and the reason to `.github/npm-audit-allowlist.txt`. The weekly drift issue reports when a fix is published.
+1. If no patched release exists, add the advisory ID and the reason to `.github/npm-audit-allowlist.txt`. The weekly drift issue reports when a fix is published. When the fix exists only in a new major version that the dependents cannot use (today `tar` 8, while firebase-tools and node-gyp require `tar` 7), start the reason with the major line it waits for, such as `tar@7:`; the drift issue then reports only a fix in that line.
 
 ### Upgrading pnpm
 
 pnpm is activated via Corepack and pinned via `ENV PNPM_VERSION` in `docker/Dockerfile.dev`. The image tracks the pnpm 12 line; when a newer major appears, the drift workflow mentions it separately because it needs its own review. Check the latest 12.x version at [npmjs.com/package/pnpm](https://www.npmjs.com/package/pnpm) and update the env:
 
 ```dockerfile
-ENV PNPM_VERSION=12.23.0
+ENV PNPM_VERSION=12.26.0
 ```
 
 > `corepack enable` runs as **root** (it writes shims to the root-owned `/usr/local/bin`), but `corepack prepare pnpm@${PNPM_VERSION} --activate` runs as the non-root `developer` user. Corepack caches the download for the user that runs it, so preparing pnpm as `developer` is what makes `pnpm` work offline for that user. From pnpm 12 the package is only a launcher that downloads its native binary on first use, so the build also runs `pnpm --version` once (as `developer`, with network access) to bake that binary into the cache and to assert the pinned version. CI proves this by resolving pnpm with `COREPACK_ENABLE_NETWORK=0`.
@@ -587,7 +587,7 @@ Copy the build number and the SHA-256 together from the [Android Studio download
 Starship is installed from a pinned release tarball, not an install script. Update the three args above `COPY scripts/shell_setup.sh` in `docker/Dockerfile.dev`:
 
 ```dockerfile
-ARG STARSHIP_VERSION=1.27.0
+ARG STARSHIP_VERSION=1.28.0
 ARG STARSHIP_SHA256_AMD64=<contents of starship-x86_64-unknown-linux-musl.tar.gz.sha256>
 ARG STARSHIP_SHA256_ARM64=<contents of starship-aarch64-unknown-linux-musl.tar.gz.sha256>
 ```
@@ -763,4 +763,4 @@ The rules this setup enforces:
 
 ---
 
-Flutter stable · Dart · Android API 36 · Java 21 Temurin · Node.js 24 LTS · pnpm 12.23.0 · Debian 13 Trixie · 2026
+Flutter stable · Dart · Android API 36 · Java 21 Temurin · Node.js 24 LTS · pnpm 12.26.0 · Debian 13 Trixie · 2026
