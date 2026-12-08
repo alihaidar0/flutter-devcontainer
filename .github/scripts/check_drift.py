@@ -76,13 +76,19 @@ def read_allowlist(path):
     return entries
 
 
-def advisory_patch(ident):
-    """First patched version(s) of an advisory, or "none" while no fix is published."""
+def advisory_patch(ident, line=None):
+    """First patched version(s) of an advisory, or "none" while no fix is published.
+
+    With `line` (a major version such as "7"), only patches in that major line
+    count: the entry waits for a fix its dependents can use, not for a new major.
+    """
     data = fetch_json(
         f"https://api.github.com/advisories/{ident}", headers={"Accept": "application/vnd.github+json"}
     )
     patched = {v.get("first_patched_version") for v in data.get("vulnerabilities", [])}
     patched.discard(None)
+    if line:
+        patched = {version for version in patched if major(version) == line}
     return ", ".join(sorted(patched)) if patched else "none"
 
 
@@ -220,11 +226,13 @@ def main():
         allowlist = read_allowlist(ALLOWLIST)
     except OSError:
         allowlist = []
+    # An entry tied to a major line ("tar@7") counts only patches in that line.
     for ident, package in allowlist:
+        line = re.search(r".@(\d+)$", package)
         record(
             f"{ident} ({package}) accepted advisory",
             "no patch",
-            lambda ident=ident: advisory_patch(ident),
+            lambda ident=ident, line=line and line.group(1): advisory_patch(ident, line),
             compare=lambda pinned, latest: latest not in ("none", "unknown"),
         )
 

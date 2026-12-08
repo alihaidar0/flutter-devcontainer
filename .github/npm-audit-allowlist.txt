@@ -5,3 +5,39 @@
 # exists, or when the patch cannot be applied safely from this repository. The
 # weekly dependency-drift workflow reports an entry as soon as a patched
 # version appears, and the CI job warns about entries that no longer match.
+#
+# The reason starts with the package and a colon. When the fix exists only in a
+# new major version that the dependents cannot use, name the major line the
+# entry waits for ("tar@7:"): the drift workflow then reports the entry only
+# when a patched release appears in that line. The CI job still reports the
+# entry as stale once upstream moves to the new major.
+
+# node-tar 7.x: every 7.x release is affected and the fixes ship only in tar 8,
+# whose API is incompatible (promises and web streams instead of Node streams).
+# firebase-tools (tar@^7.5.21) and node-gyp (tar@^7.5.7, used by re2's install
+# script) both require 7.x, and node-gyp pipes downloads through the Node stream
+# API that tar 8 removed, so an override would break the image build. The advisories cover
+# archive extraction and parsing; firebase-tools only creates archives from local
+# files, and node-gyp only extracts the checksum-verified Node.js headers at
+# build time.
+GHSA-25mm-r35j-6hgm tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-343g-5v7x-x325 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-3wwj-8j6r-q339 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-4pf9-5fpx-xmr6 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-5qxq-cgm8-6j7r tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-6wwr-g865-f46r tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-72fp-85cc-g945 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-7c32-79xj-j3jp tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-9239-v992-p74f tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-98v3-7xjr-fg83 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-9hmx-4f52-v64x tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-ffhw-4r4q-5cwv tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-gvrf-jx37-rjv5 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-hqgx-p3r3-2cfg tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-jmj2-9c5q-vw73 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-mhqm-9wj8-w7r4 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-mpg7-vg3p-wc3m tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-qv2w-fc3h-pm27 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-rgjp-p5j7-w36x tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-wpwg-r92p-fjjh tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
+GHSA-xm6h-2993-3ch9 tar@7: fixed only in tar 8, which firebase-tools and node-gyp cannot use yet
