@@ -112,7 +112,7 @@ Named volumes are initialised from the image only when they are first created. A
 | **Android SDK** | API 36 | Latest Android platform |
 | **Android Build Tools** | 36.0.0 | APK/AAB compilation |
 | **Android Platform Tools** | latest | `adb`, `fastboot` |
-| **Android Cmdline Tools** | latest (bootstrapped from build 15859902) | `sdkmanager`, `avdmanager` |
+| **Android Cmdline Tools** | latest (bootstrapped from build 17093898) | `sdkmanager`, `avdmanager` |
 | **Gradle** | per project | No standalone Gradle is installed: each Flutter project's wrapper (`android/gradlew`) downloads the version Flutter chose into the persisted `~/.gradle` cache on the first build |
 
 ### Web & Testing
@@ -573,7 +573,7 @@ Check new API levels at [developer.android.com/tools/releases/platforms](https:/
 
 ### Upgrading Android Cmdline Tools
 
-The cmdline-tools zip is a bootstrap: its URL contains a build number (`15859902`). It is unpacked outside the SDK, its `sdkmanager` installs `cmdline-tools;latest` into the SDK, and the bootstrap is then deleted, so no superseded jars stay in the image. When Google publishes a new build, update both build args in `docker/Dockerfile.dev`:
+The cmdline-tools zip is a bootstrap: its URL contains a build number (`17093898`). It is unpacked outside the SDK, its `sdkmanager` installs `cmdline-tools;latest` into the SDK, and the bootstrap is then deleted, so no superseded jars stay in the image. When Google publishes a new build, update both build args in `docker/Dockerfile.dev`:
 
 ```dockerfile
 ARG CMDLINE_TOOLS_BUILD=<new build number>

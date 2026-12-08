@@ -261,8 +261,8 @@ RUN corepack prepare pnpm@${PNPM_VERSION} --activate \
 # letting sdkmanager upgrade it in place (an earlier revision) left the
 # superseded jars behind, including an older Bouncy Castle that vulnerability
 # scanners kept reporting although nothing loaded it.
-ARG CMDLINE_TOOLS_BUILD=15859902
-ARG CMDLINE_TOOLS_SHA256=4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583
+ARG CMDLINE_TOOLS_BUILD=17093898
+ARG CMDLINE_TOOLS_SHA256=c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3
 RUN mkdir -p "${ANDROID_SDK_ROOT}" /home/developer/.android /tmp/cmdline-tools-bootstrap \
     && curl -fsSL \
        "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_BUILD}_latest.zip" \
