@@ -102,7 +102,7 @@ jobs:
         run: python3 -m py_compile .github/scripts/check_drift.py .github/scripts/audit_gate.py
 
       - name: Actionlint (workflows)
-        uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7 # v2.2.0
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
         with:
           # Pinned: the action defaults to the newest actionlint, which can fail Lint
           # on a day nothing here changed. dependency-drift.yml reports newer
