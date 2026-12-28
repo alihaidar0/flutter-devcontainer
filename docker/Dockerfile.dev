@@ -29,7 +29,7 @@ ARG NODE_VERSION=24
 # Multi-arch index digest of node:24-trixie-slim. The digest, not the tag,
 # decides what is pulled; the weekly dependency-drift workflow reports when the
 # tag has moved on so the digest can be refreshed deliberately.
-ARG NODE_IMAGE_DIGEST=sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+ARG NODE_IMAGE_DIGEST=sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
 
 FROM node:${NODE_VERSION}-trixie-slim@${NODE_IMAGE_DIGEST}
 
